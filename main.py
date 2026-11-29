@@ -49,7 +49,6 @@ async def lifespan(app: FastAPI):
         save_state(state)
         try:
             belief_graph.ensure_index()
-            log.info("Pinecone index ready")
         except Exception:
             log.exception("Could not ensure Pinecone index")
 
@@ -724,7 +723,7 @@ function updateTicker(beliefs) {
 
 // HTMX handlers
 document.body.addEventListener('htmx:afterSwap', function(evt) {
-  const path = evt.detail.requestConfig && evt.detail.requestConfig.path;
+  const path = evt.detail.requestConfig?.path;
   if (path === '/api/state') {
     try { const d = JSON.parse(evt.detail.xhr.responseText); renderStats(d); renderFeed(d); } catch(e){}
   }
