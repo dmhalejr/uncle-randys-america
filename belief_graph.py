@@ -104,21 +104,24 @@ def find_contradictions(new_belief: str) -> list[dict]:
 
 
 def get_relevant_beliefs(query: str, top_k: int = 8) -> list[str]:
-    """Return beliefs loosely relevant to the query via keyword overlap."""
+    """Return on-topic beliefs plus 3 random off-topic ones — forces Randy to cross-contaminate stories."""
     beliefs = _load()
     if not beliefs:
         return []
 
     query_words = set(query.lower().split())
-    scored = []
+    relevant, off_topic = [], []
     for b in beliefs:
-        belief_words = set(b["belief"].lower().split())
-        overlap = len(query_words & belief_words)
+        overlap = len(query_words & set(b["belief"].lower().split()))
         if overlap > 0:
-            scored.append((overlap, b["belief"]))
+            relevant.append((overlap, b["belief"]))
+        else:
+            off_topic.append(b["belief"])
 
-    scored.sort(reverse=True)
-    return [b for _, b in scored[:top_k]]
+    relevant.sort(reverse=True)
+    result = [b for _, b in relevant[:max(1, top_k - 3)]]
+    result += random.sample(off_topic, min(3, len(off_topic)))
+    return result[:top_k]
 
 
 def get_all_beliefs(limit: int = 100) -> list[dict]:

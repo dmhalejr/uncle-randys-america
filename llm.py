@@ -6,14 +6,8 @@ _base = f"{GATEWAY}/anthropic/{ANTHROPIC_CONN}"
 
 
 def chat(messages: list[dict], temperature: float = 0.9) -> str:
-    # Separate system message from user/assistant messages
-    system = None
-    filtered = []
-    for m in messages:
-        if m["role"] == "system":
-            system = m["content"]
-        else:
-            filtered.append(m)
+    system = next((m["content"] for m in messages if m["role"] == "system"), None)
+    filtered = [m for m in messages if m["role"] != "system"]
 
     body = {
         "model": ANTHROPIC_MODEL,

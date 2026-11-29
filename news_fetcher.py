@@ -3,6 +3,7 @@ Fetch real news from RSS feeds.
 Apify connector is used to scrape article summaries for the top stories
 when RSS descriptions are too thin.
 """
+import re
 import xml.etree.ElementTree as ET
 import httpx
 from config import NEWS_MAX_ITEMS
@@ -35,8 +36,6 @@ def _parse_feed(xml_text: str, source: str) -> list[dict]:
         if not title:
             continue
         desc = (item.findtext("description") or "").strip()
-        # Strip any HTML tags crudely
-        import re
         desc = re.sub(r"<[^>]+>", "", desc)[:400]
         url = (item.findtext("link") or "").strip()
         items.append({"title": title, "description": desc, "url": url, "source": source})

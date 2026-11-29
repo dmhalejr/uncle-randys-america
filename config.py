@@ -4,16 +4,13 @@ GATEWAY = "https://api.sprites.dev/v1/gateway"
 
 ANTHROPIC_CONN = os.environ["ANTHROPIC_CONNECTION_ID"]
 PINECONE_CONN  = os.environ["PINECONE_CONNECTION_ID"]
-APIFY_CONN     = os.environ["APIFY_CONNECTION_ID"]
 BOX_CONN       = os.environ["BOX_CONNECTION_ID"]
 
 ANTHROPIC_MODEL = os.environ.get("ANTHROPIC_MODEL", "claude-sonnet-4-5")
 
 PINECONE_INDEX = "randy-beliefs"
 
-APIFY_NEWS_ACTOR = os.environ.get("APIFY_NEWS_ACTOR", "apify/google-news-scraper")
-NEWS_QUERIES     = os.environ.get("NEWS_QUERIES", "top news today").split(",")
-NEWS_MAX_ITEMS   = int(os.environ.get("NEWS_MAX_ITEMS", "15"))
+NEWS_MAX_ITEMS = int(os.environ.get("NEWS_MAX_ITEMS", "15"))
 
 BOX_FOLDER_ID = os.environ.get("BOX_FOLDER_ID", "0")
 
