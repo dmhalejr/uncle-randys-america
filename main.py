@@ -62,6 +62,26 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(lifespan=lifespan)
 
+_CSP = (
+    "default-src 'self'; "
+    "script-src 'self' 'unsafe-inline' https://unpkg.com; "
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+    "font-src 'self' https://fonts.gstatic.com; "
+    "img-src 'self' data:; "
+    "connect-src 'self'; "
+    "frame-ancestors 'none';"
+)
+
+@app.middleware("http")
+async def security_headers(request: Request, call_next):
+    response = await call_next(request)
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Referrer-Policy"] = "no-referrer"
+    response.headers["Permissions-Policy"] = "geolocation=(), microphone=(), camera=()"
+    response.headers["Content-Security-Policy"] = _CSP
+    return response
+
 
 # ── API ──────────────────────────────────────────────────────────────────────
 
@@ -771,7 +791,7 @@ function renderFeed(d) {
     return;
   }
   const today = history[0];
-  let html = '<div style="font-size:9.5px;letter-spacing:1px;text-transform:uppercase;color:var(--ink-faded);margin-bottom:10px;">Day ' + today.day + ' &mdash; ' + today.date + '</div>';
+  let html = '<div style="font-size:9.5px;letter-spacing:1px;text-transform:uppercase;color:var(--ink-faded);margin-bottom:10px;">Day ' + today.day + ' &mdash; ' + escHtml(today.date) + '</div>';
   for (const e of today.entries) {
     html += '<div class="story-card">' +
       '<span class="story-stamp">Exclusive</span>' +
