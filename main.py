@@ -728,14 +728,18 @@ document.getElementById('ask-form').addEventListener('submit', async function(e)
       body: JSON.stringify({question: q})
     });
     const d = await r.json();
-    ans.innerHTML =
-      '<span class="ask-meta">Based on ' + d.beliefs_used + ' things he believes</span>' +
-      escHtml(d.answer);
+    if (!r.ok) {
+      const msg = r.status === 429
+        ? 'Randy can only take so many calls at once. Give him a few minutes.'
+        : (d.detail || 'Randy is unavailable right now. Try again in a minute.');
+      ans.innerHTML = '<em style="color:var(--red);font-size:11px;">' + escHtml(msg) + '</em>';
+    } else {
+      ans.innerHTML =
+        '<span class="ask-meta">Based on ' + d.beliefs_used + ' things he believes</span>' +
+        escHtml(d.answer);
+    }
   } catch(err) {
-    const msg = err.status === 429
-      ? 'Randy can only take so many calls at once. Give him a few minutes.'
-      : 'Randy is unavailable right now. Try again in a minute.';
-    ans.innerHTML = '<em style="color:var(--red);font-size:11px;">' + msg + '</em>';
+    ans.innerHTML = '<em style="color:var(--red);font-size:11px;">Randy is unavailable right now. Try again in a minute.</em>';
   } finally {
     spinner.style.display = 'none';
   }
