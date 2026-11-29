@@ -14,6 +14,7 @@ import logging
 from datetime import datetime, timezone
 from pathlib import Path
 
+import llm
 from config import GATEWAY, PINECONE_CONN, PINECONE_INDEX
 
 log = logging.getLogger(__name__)
@@ -71,7 +72,6 @@ def store_belief(belief_text: str, source_headline: str, day: int,
 
 def find_contradictions(new_belief: str) -> list[dict]:
     """Use LLM to find beliefs that contradict the new one."""
-    import llm
     beliefs = _load()
     if not beliefs:
         return []

@@ -774,7 +774,7 @@ function renderFeed(d) {
       '<div class="story-hed">' + escHtml(e.belief.replace(/^Randy believes\s*/i,'')) + '</div>' +
       '<div class="story-byline">By Dave &amp; Ricky &middot; As Told to Uncle Randy &middot; Unverified</div>' +
       '<div class="story-real">Real headline: ' + escHtml(e.headline) +
-        (e.url ? ' <a href="' + escHtml(e.url) + '" target="_blank">[source]</a>' : '') +
+        (e.url && /^https?:\/\//i.test(e.url) ? ' <a href="' + escHtml(e.url) + '" target="_blank">[source]</a>' : '') +
       '</div>' +
       '<div class="story-randy">&ldquo;' + escHtml(e.randy) + '&rdquo;</div>' +
       (e.conspiracy
