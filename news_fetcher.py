@@ -42,6 +42,9 @@ def _parse_feed(xml_text: str, source: str) -> list[dict]:
     return items
 
 
+_MAX_PER_FEED = 3  # cap per source so all feeds contribute
+
+
 def fetch_top_news() -> list[dict]:
     all_stories: list[dict] = []
     seen: set[str] = set()
@@ -52,10 +55,14 @@ def fetch_top_news() -> list[dict]:
                           headers={"User-Agent": "Uncle Randy's America/1.0 (news aggregator)"})
             r.raise_for_status()
             source = feed_url.split("/")[2].replace("feeds.", "").replace("rss.", "")
+            added = 0
             for story in _parse_feed(r.text, source):
+                if added >= _MAX_PER_FEED:
+                    break
                 if story["title"] not in seen:
                     seen.add(story["title"])
                     all_stories.append(story)
+                    added += 1
         except Exception:
             pass  # Skip broken feeds silently
 

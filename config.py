@@ -10,7 +10,7 @@ ANTHROPIC_MODEL = os.environ.get("ANTHROPIC_MODEL", "claude-sonnet-4-5")
 
 PINECONE_INDEX = "randy-beliefs"
 
-NEWS_MAX_ITEMS = int(os.environ.get("NEWS_MAX_ITEMS", "15"))
+NEWS_MAX_ITEMS = int(os.environ.get("NEWS_MAX_ITEMS", "18"))
 
 BOX_FOLDER_ID = os.environ.get("BOX_FOLDER_ID", "0")
 
