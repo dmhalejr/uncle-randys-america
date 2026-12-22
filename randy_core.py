@@ -65,13 +65,11 @@ def corrupt_news(headline: str, description: str, existing_beliefs: list[str]) -
     rant = llm.chat(
         [{"role": "system", "content": _CORRUPT_SYSTEM},
          {"role": "user", "content": user_msg}],
-        temperature=1.0,
     )
 
     belief = llm.chat(
         [{"role": "system", "content": _BELIEF_SYSTEM},
          {"role": "user", "content": f"Randy's rant:\n{rant}"}],
-        temperature=0.3,
     )
 
     return {"rant": rant, "belief": belief}
@@ -82,7 +80,6 @@ def reconcile_contradiction(new_belief: str, old_belief: str) -> str:
         [{"role": "system", "content": _RECONCILE_SYSTEM},
          {"role": "user", "content":
           f"You previously said: {old_belief}\nBut now you just heard: {new_belief}\nExplain."}],
-        temperature=0.9,
     )
 
 
@@ -92,5 +89,4 @@ def answer_question(question: str, relevant_beliefs: list[str]) -> str:
         [{"role": "system", "content": _ANSWER_SYSTEM},
          {"role": "user", "content":
           f"What you currently believe:\n{beliefs_block}\n\nQuestion from {USER_NAME}: {question}"}],
-        temperature=1.0,
     )

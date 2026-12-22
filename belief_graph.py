@@ -19,7 +19,7 @@ from config import GATEWAY, PINECONE_CONN, PINECONE_INDEX
 
 log = logging.getLogger(__name__)
 
-_base = f"{GATEWAY}/pinecone/{PINECONE_CONN}"
+_base = f"{GATEWAY}/pinecone/{PINECONE_CONN}" if PINECONE_CONN else None
 BELIEFS_FILE = Path("/home/sprite/randy/beliefs.json")
 
 
@@ -50,6 +50,9 @@ def store_belief(belief_text: str, source_headline: str, day: int,
     beliefs = _load()
     beliefs.append(entry)
     _save(beliefs)
+
+    if not _base:
+        return vec_id
 
     # Also push to Pinecone for the UI worldview display (random vector, metadata only)
     try:
@@ -90,7 +93,6 @@ def find_contradictions(new_belief: str) -> list[dict]:
     try:
         result = llm.chat(
             [{"role": "user", "content": prompt}],
-            temperature=0.1,
         ).strip()
         if result == "NONE" or not result:
             return []
@@ -129,6 +131,9 @@ def get_all_beliefs(limit: int = 100) -> list[dict]:
 
 
 def ensure_index() -> None:
+    if not _base:
+        log.info("Pinecone not configured — beliefs stored locally only")
+        return
     r = httpx.get(f"{_base}/indexes/{PINECONE_INDEX}", timeout=15)
     if r.status_code == 404:
         httpx.post(
