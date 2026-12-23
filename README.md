@@ -28,7 +28,7 @@ Randy is a Grandpa Simpson character: trails off into 1983, gets every proper no
 
 ## How Randy Works
 
-Each morning Randy reads 20 headlines. For each story, the LLM:
+Each morning Randy reads up to 18 headlines (at most 3 per feed). For each story, the LLM:
 - Gets the person's name wrong (Jensen Huang → "that Gary fella")  
 - Gets the industry wrong (Nvidia → bakery supply company)
 - Gets the numbers wildly wrong (billions → dozens)

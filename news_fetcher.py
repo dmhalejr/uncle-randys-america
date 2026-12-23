@@ -1,8 +1,4 @@
-"""
-Fetch real news from RSS feeds.
-Apify connector is used to scrape article summaries for the top stories
-when RSS descriptions are too thin.
-"""
+"""Fetch real news from RSS feeds."""
 import re
 import xml.etree.ElementTree as ET
 import httpx
