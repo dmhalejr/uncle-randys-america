@@ -1,18 +1,23 @@
 """LLM calls via the Anthropic connector."""
+import logging
+
 import httpx
 from config import GATEWAY, ANTHROPIC_CONN, ANTHROPIC_MODEL
+
+log = logging.getLogger(__name__)
 
 _base = f"{GATEWAY}/anthropic/{ANTHROPIC_CONN}"
 
 
-def chat(messages: list[dict], temperature: float = 0.9) -> str:
+def chat(messages: list[dict]) -> str:
     system = next((m["content"] for m in messages if m["role"] == "system"), None)
     filtered = [m for m in messages if m["role"] != "system"]
 
+    # No sampling params: current models reject non-default temperature.
+    # max_tokens leaves room for thinking, which shares the output budget.
     body = {
         "model": ANTHROPIC_MODEL,
-        "max_tokens": 1024,
-        "temperature": temperature,
+        "max_tokens": 4096,
         "messages": filtered,
     }
     if system:
@@ -25,7 +30,12 @@ def chat(messages: list[dict], temperature: float = 0.9) -> str:
         timeout=120,
     )
     if not r.is_success:
-        import logging
-        logging.getLogger(__name__).error("Anthropic error %s: %s", r.status_code, r.text[:500])
+        log.error("Anthropic error %s: %s", r.status_code, r.text[:500])
     r.raise_for_status()
-    return r.json()["content"][0]["text"].strip()
+
+    data = r.json()
+    # Thinking blocks can precede the answer, so pick out the text blocks.
+    text = "".join(b.get("text", "") for b in data.get("content", []) if b.get("type") == "text").strip()
+    if not text:
+        raise RuntimeError(f"No text in model response (stop_reason={data.get('stop_reason')})")
+    return text

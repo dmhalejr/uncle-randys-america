@@ -692,7 +692,7 @@ body::before {
 <!-- FOOTER -->
 <div class="paper-footer">
   Uncle Randy's America runs on a Fly.io Sprite 24/7. Randy has no idea. &nbsp;&#9733;&nbsp;
-  Powered by Anthropic &middot; Pinecone &middot; Box &middot; Fly.io Sprites
+  Powered by Anthropic &middot; Fly.io Sprites
 </div>
 
 </div><!-- /page-wrap -->

@@ -3,10 +3,11 @@ import os
 GATEWAY = "https://api.sprites.dev/v1/gateway"
 
 ANTHROPIC_CONN = os.environ["ANTHROPIC_CONNECTION_ID"]
-PINECONE_CONN  = os.environ["PINECONE_CONNECTION_ID"]
-BOX_CONN       = os.environ["BOX_CONNECTION_ID"]
+# Optional — Randy runs fine without them (beliefs live in local JSON).
+PINECONE_CONN  = os.environ.get("PINECONE_CONNECTION_ID", "")
+BOX_CONN       = os.environ.get("BOX_CONNECTION_ID", "")
 
-ANTHROPIC_MODEL = os.environ.get("ANTHROPIC_MODEL", "claude-sonnet-4-5")
+ANTHROPIC_MODEL = os.environ.get("ANTHROPIC_MODEL", "claude-haiku-5-5")
 
 PINECONE_INDEX = "randy-beliefs"
 

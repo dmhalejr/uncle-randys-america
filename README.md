@@ -21,14 +21,14 @@ Randy is a Grandpa Simpson character: trails off into 1983, gets every proper no
 - **Runtime**: Fly.io Sprite (hardware-isolated persistent Linux VM)
 - **Web server**: FastAPI + Uvicorn on port 8080
 - **Scheduler**: APScheduler — daily ingest at 08:00 UTC
-- **LLM**: Claude Sonnet via Sprites Anthropic connector gateway
-- **Belief storage**: Local JSON on the Sprite + Pinecone for worldview display
-- **News archival**: Box connector
+- **LLM**: Claude Haiku 5.5 (`claude-haiku-5-5`) via Sprites Anthropic connector gateway — override with `ANTHROPIC_MODEL`
+- **Belief storage**: Local JSON on the Sprite, plus Pinecone for worldview display (optional)
+- **News archival**: Box connector (optional)
 - **UI**: Tabloid newspaper aesthetic — UnifrakturMaguntia blackletter nameplate, aged paper, coffee stains, ticker
 
 ## How Randy Works
 
-Each morning Randy reads 20 headlines. For each story, the LLM:
+Each morning Randy reads up to 18 headlines (at most 3 per feed). For each story, the LLM:
 - Gets the person's name wrong (Jensen Huang → "that Gary fella")  
 - Gets the industry wrong (Nvidia → bakery supply company)
 - Gets the numbers wildly wrong (billions → dozens)
@@ -55,20 +55,20 @@ Beliefs compound over time. When you ask Randy a question, he retrieves relevant
 
 ## Running Locally
 
-This project is designed to run as a Fly.io Sprite with connector credentials. The `.env` file (not committed) contains connection IDs for Anthropic, Pinecone, Box, and Apify connectors.
+This project is designed to run as a Fly.io Sprite with connector credentials. The `.env` file (not committed) lives at `/home/sprite/randy/.env` on the Sprite and holds the connector IDs. Only `ANTHROPIC_CONNECTION_ID` is required; `PINECONE_CONNECTION_ID` and `BOX_CONNECTION_ID` are optional, and Randy skips those steps when they are unset.
 
 To deploy your own:
 1. Create a Sprite at [fly.io/sprites](https://fly.io/sprites)
-2. Set up Anthropic, Pinecone, and Box connectors in the Sprites dashboard
-3. Copy `.env.example` (or set env vars) with your connection IDs
+2. Set up the Anthropic connector in the Sprites dashboard (Pinecone and Box are optional)
+3. Create `/home/sprite/randy/.env` on the Sprite with your connection IDs
 4. Run `deploy.sh` to push files and start the service
 
 ## Built With
 
 - [Fly.io Sprites](https://fly.io/docs/sprites/) — persistent hardware-isolated VMs
-- [Claude Sonnet](https://anthropic.com) via Sprites connector gateway
+- [Claude Haiku 5.5](https://anthropic.com) via Sprites connector gateway
 - [FastAPI](https://fastapi.tiangolo.com/) + [APScheduler](https://apscheduler.readthedocs.io/)
-- [Pinecone](https://pinecone.io) for belief vector storage
+- [Pinecone](https://pinecone.io) for belief vector storage (optional)
 - [The Onion](https://theonion.com) — treated as legitimate journalism
 
 ---

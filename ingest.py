@@ -88,8 +88,10 @@ def run_daily_ingest() -> dict:
             log.exception("Failed to process story: %s", story["title"])
 
     try:
-        archiver.archive_day(day, entries)
-        log.info("Archived Day %d to Box", day)
+        if archiver.archive_day(day, entries):
+            log.info("Archived Day %d to Box", day)
+        else:
+            log.info("Box not configured — skipping archive")
     except Exception:
         log.exception("Box archive failed — continuing anyway")
 

@@ -4,7 +4,7 @@ import httpx
 from datetime import datetime, timezone
 from config import GATEWAY, BOX_CONN, BOX_FOLDER_ID
 
-_base = f"{GATEWAY}/box/{BOX_CONN}"
+_base = f"{GATEWAY}/box/{BOX_CONN}" if BOX_CONN else None
 
 
 def _ensure_randy_folder() -> str:
@@ -28,8 +28,10 @@ def _ensure_randy_folder() -> str:
     return create_r.json()["id"]
 
 
-def archive_day(day: int, entries: list[dict]) -> str:
-    """Upload a JSON file with today's real vs Randy entries. Returns Box file ID."""
+def archive_day(day: int, entries: list[dict]) -> str | None:
+    """Upload a JSON file with today's real vs Randy entries. Returns Box file ID, or None if Box isn't configured."""
+    if not _base:
+        return None
     folder_id = _ensure_randy_folder()
     filename = f"day-{day:03d}-{datetime.now(timezone.utc).strftime('%Y-%m-%d')}.json"
     content = json.dumps({"day": day, "entries": entries, "archived_at": datetime.now(timezone.utc).isoformat()}, indent=2).encode()
